@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Лаборатория пиролиза — общая база команды</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">Py</div>
+      <div>
+        <div class="brand-title">ПИРОЛИЗ</div>
+        <div class="brand-sub">лаборатория команды</div>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button class="nav-item active" data-section="overview"><span>◧</span> Сводка</button>
+      <button class="nav-item" data-section="results"><span>▤</span> Результаты расчётов</button>
+      <button class="nav-item" data-section="feedstocks"><span>◈</span> Сырьё</button>
+      <button class="nav-item" data-section="parameters"><span>⚙</span> Параметры процесса</button>
+      <button class="nav-item" data-section="runs"><span>◷</span> Журнал запусков</button>
+      <div class="nav-divider"></div>
+      <button class="nav-item" data-section="import"><span>⇧</span> Импорт CSV</button>
+      <button class="nav-item" data-section="export"><span>⇩</span> Экспорт Excel</button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="team-title">КОМАНДА · 4 ЧЕЛОВЕКА</div>
+      <ul class="team-list" id="team-list"></ul>
+      <div class="db-hint" id="db-hint">SQLite · локальная сеть</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="page-title">Сводка</h1>
+        <p class="subtitle" id="page-subtitle">Общая картина по расчётам команды</p>
+      </div>
+      <div class="topbar-actions">
+        <span class="badge" id="connection-badge">● подключено</span>
+        <button class="btn ghost" id="refresh-btn">↻ Обновить</button>
+      </div>
+    </header>
+
+    <!-- СВОДКА -->
+    <section class="section active" id="section-overview">
+      <div class="cards" id="kpi-cards"></div>
+      <div class="panel">
+        <div class="panel-head"><h2>Последние запуски</h2><span class="muted">5 последних записей журнала</span></div>
+        <div class="table-wrap"><table id="recent-runs-table"></table></div>
+      </div>
+      <div class="two-cols">
+        <div class="panel">
+          <div class="panel-head"><h2>Выходы по режимам</h2></div>
+          <div class="table-wrap"><table id="overview-by-temp"></table></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Активность участников</h2></div>
+          <div class="table-wrap"><table id="overview-by-author"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- РЕЗУЛЬТАТЫ -->
+    <section class="section" id="section-results">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Фильтр расчётов</h2>
+          <button class="btn primary" id="new-result-btn">+ Добавить расчёт</button>
+        </div>
+        <div class="filters">
+          <label>Температура от, °C<input type="number" id="f-temp-min" placeholder="например 350"></label>
+          <label>Температура до, °C<input type="number" id="f-temp-max" placeholder="например 650"></label>
+          <label>Автор<select id="f-author"><option value="">Все авторы</option></select></label>
+          <label>Сырьё<select id="f-feedstock"><option value="">Всё сырьё</option></select></label>
+          <label>Статус<select id="f-status">
+            <option value="">Любой</option><option value="completed">completed</option>
+            <option value="in_progress">in_progress</option><option value="failed">failed</option>
+          </select></label>
+          <label>Дата от<input type="date" id="f-date-from"></label>
+          <label>Дата до<input type="date" id="f-date-to"></label>
+          <div class="filter-actions">
+            <button class="btn primary" id="apply-filters">Применить</button>
+            <button class="btn ghost" id="reset-filters">Сбросить</button>
+            <button class="btn accent" id="export-inline">⇩ Excel</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Результаты расчётов</h2><span class="muted" id="results-count"></span></div>
+        <div class="table-wrap"><table id="results-table"></table></div>
+      </div>
+    </section>
+
+    <!-- СЫРЬЁ -->
+    <section class="section" id="section-feedstocks">
+      <div class="two-cols editing-layout">
+        <div class="panel">
+          <div class="panel-head"><h2 id="feedstock-form-title">Новое сырьё</h2></div>
+          <form id="feedstock-form" class="form">
+            <label>Название *<input name="name" required placeholder="Щепа сосновая"></label>
+            <label>Тип сырья<input name="feedstock_type" placeholder="древесина / агроотходы / торф"></label>
+            <label>Происхождение<input name="origin" placeholder="Регион, поставщик"></label>
+            <div class="form-grid">
+              <label>Влага, %<input name="moisture_pct" type="number" step="0.1" value="0"></label>
+              <label>Зола, %<input name="ash_pct" type="number" step="0.1" value="0"></label>
+              <label>Летучие, %<input name="volatile_pct" type="number" step="0.1" value="0"></label>
+              <label>Фикс. углерод, %<input name="fixed_carbon_pct" type="number" step="0.1" value="0"></label>
+            </div>
+            <label>Примечание<textarea name="notes" rows="2"></textarea></label>
+            <div class="form-actions"><button class="btn primary" type="submit">Сохранить</button>
+              <button class="btn ghost" type="button" id="feedstock-cancel" hidden>Отмена</button></div>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Справочник сырья</h2><span class="muted" id="feedstocks-count"></span></div>
+          <div class="table-wrap"><table id="feedstocks-table"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ПАРАМЕТРЫ -->
+    <section class="section" id="section-parameters">
+      <div class="two-cols editing-layout">
+        <div class="panel">
+          <div class="panel-head"><h2 id="parameters-form-title">Новый режим</h2></div>
+          <form id="parameters-form" class="form">
+            <label>Название режима *<input name="name" required placeholder="Режим 500C"></label>
+            <div class="form-grid">
+              <label>Температура, °C *<input name="temperature_c" type="number" step="1" required value="500"></label>
+              <label>Скорость нагрева, °C/мин<input name="heating_rate_c_min" type="number" step="0.1" value="10"></label>
+              <label>Выдержка, мин<input name="residence_time_min" type="number" step="0.1" value="30"></label>
+              <label>Газ-носитель<input name="carrier_gas" value="N2"></label>
+              <label>Расход газа, мл/мин<input name="gas_flow_ml_min" type="number" step="1" value="100"></label>
+              <label>Размер частиц, мм<input name="particle_size_mm" type="number" step="0.01" value="2"></label>
+            </div>
+            <label>Примечание<textarea name="notes" rows="2"></textarea></label>
+            <div class="form-actions"><button class="btn primary" type="submit">Сохранить</button>
+              <button class="btn ghost" type="button" id="parameters-cancel" hidden>Отмена</button></div>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Режимы процесса</h2><span class="muted" id="parameters-count"></span></div>
+          <div class="table-wrap"><table id="parameters-table"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ЖУРНАЛ -->
+    <section class="section" id="section-runs">
+      <div class="two-cols editing-layout">
+        <div class="panel">
+          <div class="panel-head"><h2>Новый запуск</h2></div>
+          <form id="run-form" class="form">
+            <label>Код запуска *<input name="run_code" required placeholder="RUN-007"></label>
+            <label>Автор *<select name="author" id="run-author" required></select></label>
+            <label>Дата и время запуска<input name="started_at" type="datetime-local"></label>
+            <label>Статус<select name="status">
+              <option value="completed">completed</option><option value="in_progress">in_progress</option>
+              <option value="failed">failed</option></select></label>
+            <label>Описание<textarea name="description" rows="3" placeholder="Что проверяли и какие условия были..."></textarea></label>
+            <div class="form-actions"><button class="btn primary" type="submit">Записать в журнал</button></div>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Журнал запусков</h2><span class="muted" id="runs-count"></span></div>
+          <div class="table-wrap"><table id="runs-table"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ИМПОРТ -->
+    <section class="section" id="section-import">
+      <div class="two-cols">
+        <div class="panel">
+          <div class="panel-head"><h2>Загрузка CSV с результатами</h2></div>
+          <div class="form">
+            <div class="dropzone" id="dropzone">
+              <div class="dropzone-icon">⇧</div>
+              <div>Перетащите CSV-файл сюда или выберите его</div>
+              <div class="muted">Кодировка UTF-8 или Windows-1251, разделитель «,» или «;»</div>
+              <input type="file" id="csv-file" accept=".csv,text/csv" hidden>
+              <button class="btn ghost" type="button" id="choose-file">Выбрать файл</button>
+            </div>
+            <div class="form-actions">
+              <button class="btn primary" id="upload-csv" disabled>Загрузить в базу</button>
+              <a class="btn ghost" href="/api/template/csv" download>⇩ Скачать шаблон CSV</a>
+            </div>
+            <div id="import-result" class="import-result" hidden></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Как выглядит CSV</h2></div>
+          <div class="help-block">
+            <p>Каждая строка — один расчёт. Если такое сырьё, режим или код запуска уже есть, они переиспользуются; иначе создаются автоматически.</p>
+            <p><strong>Обязательные колонки:</strong> <code>feedstock</code> (Сырьё) и <code>temperature_c</code> (Температура). Остальные можно заполнить частично.</p>
+            <p><strong>Автор:</strong> одно из имён команды из бокового меню или номер от 1 до 4. Если колонка пуста — используется первый участник команды.</p>
+            <p>Допустимы русские заголовки: «Сырьё», «Температура, °C», «Выход био-масла, %», «Автор», «Код запуска» и др. Строки с ошибками пропускаются, но отображаются с номером строки.</p>
+            <pre class="code-sample">run_code,author,feedstock,temperature_c,char_yield_pct,bio_oil_yield_pct,gas_yield_pct
+RUN-201,Егор Андреевских,Щепа сосновая,450,24.8,47.6,20.3
+RUN-202,2,Солома пшеничная,550,28.1,39.4,22.0</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ЭКСПОРТ -->
+    <section class="section" id="section-export">
+      <div class="panel">
+        <div class="panel-head"><h2>Экспорт сводной таблицы</h2></div>
+        <div class="export-box">
+          <p>Книга Excel содержит листы: <strong>«Сводка»</strong> (все расчёты с сырьём, режимом и автором), «Сырье», «Параметры процесса», «Журнал запусков» и «О фильтре».</p>
+          <p class="muted">Экспорт учитывает текущие фильтры раздела «Результаты расчётов».</p>
+          <div class="filter-summary" id="export-summary"></div>
+          <button class="btn accent big" id="export-full">⇩ Скачать Excel-отчёт</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="result-dialog" class="modal">
+  <form id="result-form" method="dialog">
+    <div class="modal-head"><h2>Новый расчёт</h2><button type="button" class="icon-btn" id="close-result-dialog">✕</button></div>
+    <div class="form">
+      <label>Запуск из журнала *<select name="run_id" id="result-run" required></select></label>
+      <label>Сырьё *<select name="feedstock_id" id="result-feedstock" required></select></label>
+      <label>Режим процесса *<select name="parameters_id" id="result-parameters" required></select></label>
+      <div class="form-grid">
+        <label>Твёрдый выход, %<input name="char_yield_pct" type="number" step="0.1" value="0"></label>
+        <label>Био-масло, %<input name="bio_oil_yield_pct" type="number" step="0.1" value="0"></label>
+        <label>Газ, %<input name="gas_yield_pct" type="number" step="0.1" value="0"></label>
+        <label>Теплотворность, МДж/кг<input name="hhv_mj_kg" type="number" step="0.1"></label>
+        <label>Конверсия, %<input name="conversion_pct" type="number" step="0.1"></label>
+      </div>
+      <label>Примечание<textarea name="notes" rows="2"></textarea></label>
+    </div>
+    <div class="form-actions"><button class="btn primary" type="submit">Сохранить расчёт</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Необязательный Blueprint для Render: New + → Blueprint → подключить репозиторий.
+# Переменную DATABASE_URL можно ввести в интерфейсе Render (sync: false).
+services:
+  - type: web
+    name: pyrolysis-lab
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: PYROLYSIS_SEED
+        value: "0"
+      - key: PYTHONUNBUFFERED
+        value: "1"
